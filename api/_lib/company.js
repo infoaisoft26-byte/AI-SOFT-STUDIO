@@ -102,7 +102,7 @@ export async function requireCompanyUser(req,res,roles=[]) {
   if(!session){res.status(401).json({error:"Please sign in to your company workspace."});return null;}
   const sql=db();
   await ensureCompanySchema(sql);
-  const rows=await sql`SELECT u.id,u.company_id,u.name,u.email,u.role,u.active,c.name AS company_name,c.status AS company_status,c.trial_ends_at
+  const rows=await sql`SELECT u.id,u.company_id,u.name,u.email,u.role,u.active,c.name AS company_name,c.status AS company_status,c.trial_ends_at,c.plan_expires_at
     FROM studio_company_users u JOIN studio_companies c ON c.id=u.company_id
     WHERE u.id=${session.sub} AND u.company_id=${session.companyId} AND u.active=TRUE LIMIT 1`;
   const user=rows[0];

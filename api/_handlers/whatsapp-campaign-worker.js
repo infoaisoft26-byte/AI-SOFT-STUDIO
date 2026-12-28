@@ -25,6 +25,9 @@ export default async function handler(req,res){
      sql`SELECT c.status AS company_status,c.plan FROM studio_companies c WHERE c.id=${job.company_id}`
     ]);
     if(!campaign[0]||!wa[0])throw new Error("WhatsApp account or campaign is not connected.");
+    // consent can be withdrawn after queueing, so check again right before sending
+    const consent=await sql`SELECT id FROM studio_company_contacts WHERE id=${job.contact_id} AND company_id=${job.company_id} AND opted_in=TRUE`;
+    if(!consent.length)throw new Error("Recipient no longer has a recorded WhatsApp opt-in.");
     const q=await checkWhatsappQuota(sql,{company_id:job.company_id,company_status:userRows[0]?.company_status});
     if(!q.allowed)throw new Error(q.error);
     await recordWhatsappUsage(sql,job.company_id);

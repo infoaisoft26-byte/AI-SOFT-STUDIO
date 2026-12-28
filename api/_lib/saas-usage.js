@@ -1,5 +1,6 @@
 export async function ensureSaasSchema(sql){
  await sql`CREATE TABLE IF NOT EXISTS studio_saas_settings(id INTEGER PRIMARY KEY DEFAULT 1 CHECK(id=1),signup_enabled BOOLEAN NOT NULL DEFAULT TRUE,trial_hours INTEGER NOT NULL DEFAULT 24,trial_message_quota INTEGER NOT NULL DEFAULT 50,trial_contact_limit INTEGER NOT NULL DEFAULT 25,trial_team_limit INTEGER NOT NULL DEFAULT 1,trial_campaign_limit INTEGER NOT NULL DEFAULT 1,currency TEXT NOT NULL DEFAULT 'INR',updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+ await sql`INSERT INTO studio_saas_settings(id) VALUES(1) ON CONFLICT(id) DO NOTHING`;
  await sql`ALTER TABLE studio_saas_settings ADD COLUMN IF NOT EXISTS trial_team_limit INTEGER NOT NULL DEFAULT 1`;
  await sql`ALTER TABLE studio_saas_settings ADD COLUMN IF NOT EXISTS meta_app_id TEXT`;
  await sql`ALTER TABLE studio_saas_settings ADD COLUMN IF NOT EXISTS meta_config_id TEXT`;
